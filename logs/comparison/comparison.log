@@ -1,0 +1,3 @@
+2026-07-24 08:33:47,208 - Tổng số ảnh test: 218, Cat: 109, Dog: 109
+2026-07-24 08:33:47,208 - 1. Tải và đánh giá mô hình Imbalanced...
+2026-07-24 08:33:47,209 - Không tìm thấy mô hình tại: src/models/imbalanced_model_final.pth

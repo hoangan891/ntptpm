@@ -25,8 +25,9 @@ class CatDogClassifier(nn.Module):
             nn.MaxPool2d(2, 2),
         )
         self.fc_layers = nn.Sequential(
+            nn.AdaptiveAvgPool2d((8, 8)),
             nn.Flatten(),
-            nn.Linear(128 * 16 * 16, 512),
+            nn.Linear(128 * 8 * 8, 512),
             nn.ReLU(),
             nn.Dropout(0.5),
             nn.Linear(512, 2)

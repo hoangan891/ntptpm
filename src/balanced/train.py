@@ -1,7 +1,6 @@
 """
-File: src/balanced/train.py
 Mục đích:
-- Huấn luyện mô hình `CatDogClassifier` trên dữ liệu từ `data/train_data.csv` (tạo bởi src/process_data.py).
+- Huấn luyện mô hình `CatDogClassifier` trên dữ liệu từ data/train_data.csv (tạo bởi src/process_data.py).
 - Áp dụng phương pháp cân bằng dữ liệu để cải thiện hiệu suất trên dữ liệu không cân bằng gốc (Cat:Dog ≈ 3:1).
 - In thông báo đơn giản ra màn hình, ghi log chi tiết có thời gian vào file.
 
@@ -19,12 +18,13 @@ Các bước thực hiện:
 """
 
 import os
+import sys
+from pathlib import Path
 import torch
 import torch.optim as optim
 import torch.nn as nn
 import pandas as pd
 import matplotlib.pyplot as plt
-from ..model import CatDogClassifier  # Import tương đối từ src/model.py
 import logging
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from PIL import Image
@@ -32,21 +32,25 @@ from torchvision import transforms
 from tqdm import tqdm
 import seaborn as sns
 
-# Cấu hình tham số
-EPOCHS = 10  # Số epoch huấn luyện
-LEARNING_RATE = 0.001  # Tốc độ học
-STEP_SIZE = 5  # Số epoch để giảm learning rate
-GAMMA = 0.5  # Hệ số giảm learning rate
-BATCH_SIZE = 32  # Kích thước batch
-NUM_FOLDS = 5  # Số fold trong K-Fold cross-validation
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-MODEL_DIR = "src/models"  # Thư mục lưu mô hình
-LOGS_DIR = "logs/balanced/train"  # Thư mục lưu log và biểu đồ
+from src.model import CatDogClassifier
+
+EPOCHS = 5                       
+LEARNING_RATE = 0.001              
+STEP_SIZE = 5                                  
+GAMMA = 0.5                            
+BATCH_SIZE = 32                    
+NUM_FOLDS = 3                                         
+
+MODEL_DIR = "src/models"                       
+LOGS_DIR = "logs/balanced/train"                              
 LOG_FILE_PATH = os.path.join(LOGS_DIR, "train.log")
-os.makedirs(MODEL_DIR, exist_ok=True)  # Tạo thư mục nếu chưa có
+os.makedirs(MODEL_DIR, exist_ok=True)                           
 os.makedirs(LOGS_DIR, exist_ok=True)
 
-# Cấu hình logging để ghi chi tiết vào file
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(message)s",
                     handlers=[logging.FileHandler(LOG_FILE_PATH, encoding="utf-8")])
 
@@ -65,13 +69,12 @@ class CustomDataset(Dataset):
     - Output: Tensor ảnh và nhãn tương ứng.
     """
     def __init__(self, image_paths, labels):
-        self.image_paths = image_paths  # Danh sách đường dẫn ảnh
-        self.labels = labels  # Danh sách nhãn (0: Cat, 1: Dog)
-        # Transform cơ bản cho tất cả ảnh
+        self.image_paths = image_paths                           
+        self.labels = labels                                   
         self.transform = transforms.Compose([
-            transforms.Resize((128, 128)),  # Đổi kích thước ảnh về 128x128
-            transforms.ToTensor(),  # Chuyển ảnh thành tensor
-            transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])  # Chuẩn hóa giá trị pixel
+            transforms.Resize((128, 128)),                                 
+            transforms.ToTensor(),                           
+            transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])                           
         ])
 
     def __len__(self):
@@ -80,9 +83,9 @@ class CustomDataset(Dataset):
 
     def __getitem__(self, idx):
         """Lấy một mẫu (ảnh và nhãn) tại chỉ số idx."""
-        img = Image.open(self.image_paths[idx]).convert("RGB")  # Mở ảnh và chuyển sang RGB
-        img = self.transform(img)  # Áp dụng transform
-        label = self.labels[idx]  # Lấy nhãn
+        img = Image.open(self.image_paths[idx]).convert("RGB")                             
+        img = self.transform(img)                     
+        label = self.labels[idx]            
         return img, label
 
 def load_data():
@@ -93,24 +96,21 @@ def load_data():
     """
     write_log("1. Tải dữ liệu từ file CSV...")
     print_screen("Đang tải dữ liệu...")
-    csv_path = 'data/train_data.csv'  # Đường dẫn đến file CSV chứa danh sách ảnh và nhãn
-    df = pd.read_csv(csv_path)  # Đọc file CSV vào DataFrame
-    # Kiểm tra dữ liệu có hợp lệ không
+    csv_path = 'data/train_data.csv'                                                     
+    df = pd.read_csv(csv_path)                              
     if df['path'].isnull().sum() > 0 or not all(df['path'].apply(os.path.exists)):
         raise ValueError("Dữ liệu trong CSV không hợp lệ: Có đường dẫn rỗng hoặc không tồn tại.")
     
-    # Đếm số mẫu Cat (label=0) và Dog (label=1)
     cat_count = sum(df['label'] == 0)
     dog_count = sum(df['label'] == 1)
     total_samples = len(df)
     write_log(f"Tổng số mẫu: {total_samples}, Cat: {cat_count}, Dog: {dog_count}")
     print_screen(f"Tải xong: {total_samples} mẫu, {cat_count} Cat, {dog_count} Dog")
     
-    # Tính tỷ lệ không cân bằng
     imbalance_ratio = cat_count / dog_count if dog_count > 0 else float('inf')
     write_log(f"Tỷ lệ không cân bằng (Cat/Dog): {imbalance_ratio:.2f}")
     print_screen(f"Tỷ lệ Cat/Dog: {imbalance_ratio:.2f} (không cân bằng)")
-    return df  # Trả về DataFrame chứa thông tin dữ liệu
+    return df                                           
 
 def initialize_model():
     """
@@ -120,9 +120,9 @@ def initialize_model():
     """
     write_log("2. Khởi tạo mô hình...")
     print_screen("Khởi tạo mô hình...")
-    model = CatDogClassifier()  # Tạo instance của mô hình CNN
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # Chọn thiết bị
-    model.to(device)  # Chuyển mô hình sang thiết bị
+    model = CatDogClassifier()                                
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")                 
+    model.to(device)                                
     write_log(f"Chạy trên: {'GPU' if torch.cuda.is_available() else 'CPU'}")
     write_log(f"Số tham số mô hình: {model.count_parameters()}")
     print_screen(f"Chạy trên: {'GPU' if torch.cuda.is_available() else 'CPU'}")
@@ -134,22 +134,21 @@ def evaluate_model(model, device, data_loader):
     Đánh giá mô hình trên tập dữ liệu (validation hoặc test).
     - Tính loss trung bình, accuracy tổng quát, và accuracy riêng cho Cat/Dog.
     """
-    model.eval()  # Chuyển sang chế độ đánh giá
+    model.eval()                               
     total_loss, correct, total = 0, 0, 0
     cat_correct, cat_total, dog_correct, dog_total = 0, 0, 0, 0
-    criterion = nn.CrossEntropyLoss()  # Hàm mất mát để tính loss
+    criterion = nn.CrossEntropyLoss()                            
     
-    with torch.no_grad():  # Không tính gradient trong quá trình đánh giá
+    with torch.no_grad():                                                
         for images, labels in data_loader:
             images, labels = images.to(device), labels.to(device)
-            outputs = model(images)  # Dự đoán từ mô hình
-            loss = criterion(outputs, labels)  # Tính loss
+            outputs = model(images)                      
+            loss = criterion(outputs, labels)             
             total_loss += loss.item()
-            preds = outputs.argmax(dim=1)  # Lấy nhãn dự đoán
-            correct += (preds == labels).sum().item()  # Đếm số dự đoán đúng
-            total += labels.size(0)  # Tổng số mẫu
+            preds = outputs.argmax(dim=1)                    
+            correct += (preds == labels).sum().item()                       
+            total += labels.size(0)               
             
-            # Tính accuracy riêng cho Cat và Dog
             cat_mask = (labels == 0)
             dog_mask = (labels == 1)
             cat_correct += (preds[cat_mask] == 0).sum().item()
@@ -157,10 +156,10 @@ def evaluate_model(model, device, data_loader):
             dog_correct += (preds[dog_mask] == 1).sum().item()
             dog_total += dog_mask.sum().item()
     
-    avg_loss = total_loss / len(data_loader)  # Loss trung bình
-    accuracy = 100 * correct / total  # Accuracy tổng quát (%)
-    cat_acc = 100 * cat_correct / cat_total if cat_total > 0 else 0  # Accuracy cho Cat (%)
-    dog_acc = 100 * dog_correct / dog_total if dog_total > 0 else 0  # Accuracy cho Dog (%)
+    avg_loss = total_loss / len(data_loader)                   
+    accuracy = 100 * correct / total                          
+    cat_acc = 100 * cat_correct / cat_total if cat_total > 0 else 0                        
+    dog_acc = 100 * dog_correct / dog_total if dog_total > 0 else 0                        
     return avg_loss, accuracy, cat_acc, dog_acc
 
 def get_weighted_sampler(labels):
@@ -174,12 +173,10 @@ def get_weighted_sampler(labels):
     write_log("- Phương pháp: Weighted Random Sampling")
     write_log("- Lý do: Dữ liệu gốc không cân bằng (Cat:Dog ≈ 3:1), cần tăng tỷ lệ xuất hiện của Dog trong batch mà không thay đổi dữ liệu gốc.")
     
-    # Tính số mẫu của mỗi lớp
-    class_counts = [sum(labels == 0), sum(labels == 1)]  # [Số Cat, Số Dog]
-    weights = [1.0 / class_counts[label] for label in labels]  # Trọng số nghịch đảo
-    sampler = WeightedRandomSampler(weights, len(labels), replacement=True)  # Tạo sampler
+    class_counts = [sum(labels == 0), sum(labels == 1)]                    
+    weights = [1.0 / class_counts[label] for label in labels]                       
+    sampler = WeightedRandomSampler(weights, len(labels), replacement=True)               
     
-    # Ghi log chi tiết
     write_log(f"- Số mẫu gốc: Cat = {class_counts[0]}, Dog = {class_counts[1]}")
     write_log(f"- Trọng số áp dụng: Cat = {1.0/class_counts[0]:.4f}, Dog = {1.0/class_counts[1]:.4f}")
     write_log("- Cách thực hiện: Mỗi mẫu được lấy ngẫu nhiên với xác suất tỷ lệ nghịch với số lượng lớp của nó.")
@@ -195,15 +192,13 @@ def plot_batch_distribution(train_loader):
     write_log("3.2. Kiểm tra kết quả cân bằng bằng biểu đồ phân bố mẫu trong batch...")
     labels_in_batch = []
     for _, labels in train_loader:
-        labels_in_batch.extend(labels.numpy())  # Thu thập nhãn từ tất cả batch
+        labels_in_batch.extend(labels.numpy())                                 
     
-    # Tính tỷ lệ Cat:Dog trong batch
     cat_count_batch = sum(1 for label in labels_in_batch if label == 0)
     dog_count_batch = sum(1 for label in labels_in_batch if label == 1)
     total_batch = len(labels_in_batch)
     batch_ratio = cat_count_batch / dog_count_batch if dog_count_batch > 0 else float('inf')
     
-    # Ghi log kết quả cân bằng
     write_log(f"- Kết quả cân bằng trong batch: Cat = {cat_count_batch}, Dog = {dog_count_batch}")
     write_log(f"- Tỷ lệ Cat:Dog trong batch: {batch_ratio:.2f}")
     write_log(f"- Tổng số mẫu trong batch: {total_batch}")
@@ -212,7 +207,6 @@ def plot_batch_distribution(train_loader):
     else:
         write_log("- Đánh giá: Tỷ lệ chưa đạt 1:1, cần kiểm tra lại sampler.")
     
-    # Vẽ biểu đồ
     plt.figure(figsize=(8, 5))
     sns.countplot(x=labels_in_batch, hue=labels_in_batch, palette="viridis", legend=False)
     plt.title("Phân bố mẫu trong batch (Sau Weighted Sampling)")
@@ -230,46 +224,43 @@ def train_model(model, device, train_loader, val_loader=None, fold=None):
     - Nếu có val_loader: Huấn luyện và đánh giá trong K-Fold.
     - Nếu không: Huấn luyện cuối trên toàn bộ dữ liệu.
     """
-    optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)  # Optimizer
+    optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)             
     
-    # Bước 3.3: Áp dụng Weighted Loss Function
     write_log("3.3. Áp dụng Weighted Loss Function để cân bằng dữ liệu trong huấn luyện...")
     write_log("- Phương pháp: CrossEntropyLoss với class_weight")
     write_log("- Lý do: Tăng chi phí khi dự đoán sai lớp thiểu số (Dog) để mô hình học tốt hơn trên cả hai lớp.")
-    class_weights = torch.tensor([1.0, 3.0]).to(device)  # Trọng số: Cat = 1.0, Dog = 3.0
-    criterion = nn.CrossEntropyLoss(weight=class_weights)  # Hàm mất mát cân bằng
+    class_weights = torch.tensor([1.0, 3.0]).to(device)                                  
+    criterion = nn.CrossEntropyLoss(weight=class_weights)                        
     write_log(f"- Trọng số áp dụng: Cat = {class_weights[0]:.1f}, Dog = {class_weights[1]:.1f}")
     write_log("- Cách thực hiện: Hàm mất mát sẽ phạt nặng hơn khi dự đoán sai Dog (lớp thiểu số).")
     write_log("- Mục tiêu: Cải thiện accuracy trên Dog mà không làm giảm quá nhiều trên Cat.")
     
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=STEP_SIZE, gamma=GAMMA)  # Giảm LR
+    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=STEP_SIZE, gamma=GAMMA)           
 
     train_losses, val_losses, val_accs, cat_accs, dog_accs = [], [], [], [], []
 
     for epoch in range(EPOCHS):
-        model.train()  # Chuyển sang chế độ huấn luyện
+        model.train()                                 
         total_loss, correct, total = 0, 0, 0
         desc = f"Fold {fold + 1} - Epoch {epoch + 1}/{EPOCHS}" if fold is not None else f"Final - Epoch {epoch + 1}/{EPOCHS}"
         progress_bar = tqdm(train_loader, desc=desc, leave=False)
 
-        # Huấn luyện trên từng batch
         for images, labels in progress_bar:
             images, labels = images.to(device), labels.to(device)
-            optimizer.zero_grad()  # Xóa gradient cũ
-            outputs = model(images)  # Dự đoán
-            loss = criterion(outputs, labels)  # Tính loss với trọng số
-            loss.backward()  # Lan truyền ngược
-            optimizer.step()  # Cập nhật trọng số
+            optimizer.zero_grad()                   
+            outputs = model(images)           
+            loss = criterion(outputs, labels)                          
+            loss.backward()                    
+            optimizer.step()                     
             total_loss += loss.item()
             correct += (outputs.argmax(1) == labels).sum().item()
             total += labels.size(0)
             progress_bar.set_postfix(loss=loss.item())
 
-        train_loss = total_loss / len(train_loader)  # Loss trung bình
-        train_acc = 100 * correct / total  # Accuracy huấn luyện
+        train_loss = total_loss / len(train_loader)                   
+        train_acc = 100 * correct / total                       
         train_losses.append(train_loss)
 
-        # Đánh giá trên tập validation (nếu có)
         if val_loader:
             val_loss, val_acc, cat_acc, dog_acc = evaluate_model(model, device, val_loader)
             val_losses.append(val_loss)
@@ -287,9 +278,8 @@ def train_model(model, device, train_loader, val_loader=None, fold=None):
             dog_accs.append(None)
             write_log(f"{desc}: Train Loss = {train_loss:.4f}, Train Acc = {train_acc:.2f}%")
             print_screen(f"{desc}: Train Loss = {train_loss:.4f}, Train Acc = {train_acc:.2f}%")
-        scheduler.step()  # Giảm learning rate
+        scheduler.step()                      
 
-    # Tổng kết nếu trong K-Fold
     if val_loader:
         summary = f"\nTổng kết Fold {fold + 1}:\n"
         summary += f"- Qua {EPOCHS} epoch:\n"
@@ -306,9 +296,8 @@ def train_model(model, device, train_loader, val_loader=None, fold=None):
         print_screen(summary)
         write_log(summary)
 
-    # Trả về mô hình và kết quả
     if val_loader:
-        balanced_acc = (cat_accs[-1] + dog_accs[-1]) / 2  # Balanced Accuracy
+        balanced_acc = (cat_accs[-1] + dog_accs[-1]) / 2                     
         return model, (train_losses, val_losses, val_accs, cat_accs, dog_accs), balanced_acc
     return model, (train_losses, val_losses, val_accs, cat_accs, dog_accs)
 
@@ -321,7 +310,6 @@ def plot_results(fold_results, final_result, best_fold):
     write_log("6. Vẽ biểu đồ so sánh kết quả huấn luyện...")
     plt.figure(figsize=(15, 5))
 
-    # Biểu đồ Loss
     plt.subplot(1, 3, 1)
     for fold, (train_losses, val_losses, _, _, _) in enumerate(fold_results):
         color = 'green' if fold == best_fold else 'gray'
@@ -332,7 +320,6 @@ def plot_results(fold_results, final_result, best_fold):
     plt.title("Loss Comparison")
     plt.legend()
 
-    # Biểu đồ Accuracy
     plt.subplot(1, 3, 2)
     for fold, (_, _, val_accs, _, _) in enumerate(fold_results):
         color = 'green' if fold == best_fold else 'gray'
@@ -343,7 +330,6 @@ def plot_results(fold_results, final_result, best_fold):
     plt.title("Accuracy Comparison")
     plt.legend()
 
-    # Biểu đồ Accuracy theo lớp
     plt.subplot(1, 3, 3)
     for fold, (_, _, _, cat_accs, dog_accs) in enumerate(fold_results):
         color = 'green' if fold == best_fold else 'gray'
@@ -371,48 +357,40 @@ def save_final_model(model):
     write_log("Đã lưu mô hình tại src/models/balanced_model_final.pth")
 
 if __name__ == "__main__":
-    # Bắt đầu quá trình huấn luyện
-    df = load_data()  # Tải dữ liệu từ CSV
+    df = load_data()                      
 
     write_log("3. Bắt đầu quá trình cân bằng và huấn luyện...")
     print_screen("Bắt đầu quá trình cân bằng và huấn luyện...")
-    fold_results = []  # Lưu kết quả của từng fold
+    fold_results = []                             
     best_fold = 0
     best_balanced_acc = -1
     best_model = None
 
-    # Bước 4: Thực hiện K-Fold Cross-Validation
     for fold in range(NUM_FOLDS):
         print_screen(f"\n--- Fold {fold + 1} ---")
         write_log(f"--- Fold {fold + 1} ---")
-        # Chia dữ liệu thành tập train và validation
         train_df = df[df['kfold'] != fold]
         val_df = df[df['kfold'] == fold]
         train_dataset = CustomDataset(train_df['path'].values, train_df['label'].values)
         val_dataset = CustomDataset(val_df['path'].values, val_df['label'].values)
         
-        # Áp dụng Weighted Random Sampling cho tập train
         train_labels = train_df['label'].values
         sampler = get_weighted_sampler(train_labels)
         train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, sampler=sampler)
         val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-        # Vẽ biểu đồ phân bố batch cho Fold đầu tiên
         if fold == 0:
             plot_batch_distribution(train_loader)
 
-        # Khởi tạo và huấn luyện mô hình
         model, device = initialize_model()
         model, results, balanced_acc = train_model(model, device, train_loader, val_loader, fold)
         fold_results.append(results)
 
-        # Chọn mô hình tốt nhất dựa trên Balanced Accuracy
         if balanced_acc > best_balanced_acc:
             best_balanced_acc = balanced_acc
             best_fold = fold
             best_model = model
 
-    # Tổng kết K-Fold
     avg_val_acc = sum(results[2][-1] for results in fold_results) / NUM_FOLDS
     avg_cat_acc = sum(results[3][-1] for results in fold_results) / NUM_FOLDS
     avg_dog_acc = sum(results[4][-1] for results in fold_results) / NUM_FOLDS
@@ -425,7 +403,6 @@ if __name__ == "__main__":
     print_screen(summary)
     write_log(summary)
 
-    # Bước 5: Huấn luyện cuối trên toàn bộ dữ liệu
     write_log("5. Huấn luyện tiếp từ mô hình tốt nhất trên toàn bộ dữ liệu...")
     print_screen("\n--- Huấn luyện cuối trên toàn bộ dữ liệu ---")
     full_dataset = CustomDataset(df['path'].values, df['label'].values)
@@ -433,6 +410,5 @@ if __name__ == "__main__":
     full_loader = DataLoader(full_dataset, batch_size=BATCH_SIZE, sampler=full_sampler)
     best_model, final_result = train_model(best_model, device, full_loader)
 
-    # Vẽ biểu đồ và lưu mô hình
     plot_results(fold_results, final_result, best_fold)
     save_final_model(best_model)

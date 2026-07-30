@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 import matplotlib.pyplot as plt
 import seaborn as sns
-from src.model import CatDogClassifier  # Import từ src/model.py
+from src.model import CatDogClassifier                          
 from torch.utils.data import DataLoader, Dataset
 from PIL import Image
 from torchvision import transforms
@@ -27,7 +27,6 @@ from sklearn.metrics import confusion_matrix
 import logging
 import numpy as np
 
-# Cấu hình
 IMBALANCED_MODEL_PATH = "src/models/imbalanced_model_final.pth"
 BALANCED_MODEL_PATH = "src/models/balanced_model_final.pth"
 TEST_DIR = "data/test"
@@ -106,7 +105,6 @@ def evaluate_model(model, device, test_loader):
     return all_preds, all_labels, accuracy, cat_acc, dog_acc
 
 def plot_comparison(imbalanced_metrics, balanced_metrics, imbalanced_train_accs=None, balanced_train_accs=None):
-    # 1. So sánh Accuracy (Bar Chart)
     plt.figure(figsize=(10, 6))
     categories = ["Tổng quát", "Cat", "Dog"]
     imbalanced_values = [imbalanced_metrics[2], imbalanced_metrics[3], imbalanced_metrics[4]]
@@ -122,7 +120,6 @@ def plot_comparison(imbalanced_metrics, balanced_metrics, imbalanced_train_accs=
     plt.close()
     write_log("Đã lưu biểu đồ so sánh Accuracy vào logs/comparison/accuracy_comparison.png")
 
-    # 2. So sánh Confusion Matrix
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
     sns.heatmap(confusion_matrix(imbalanced_metrics[1], imbalanced_metrics[0]), annot=True, fmt="d", cmap="Blues", 
                 xticklabels=["Cat", "Dog"], yticklabels=["Cat", "Dog"], ax=ax1)
@@ -139,7 +136,6 @@ def plot_comparison(imbalanced_metrics, balanced_metrics, imbalanced_train_accs=
     plt.close()
     write_log("Đã lưu biểu đồ so sánh Confusion Matrix vào logs/comparison/confusion_matrix_comparison.png")
 
-    # 3. So sánh Accuracy Curves từ quá trình huấn luyện (giả định dữ liệu có sẵn)
     if imbalanced_train_accs is not None and balanced_train_accs is not None:
         plt.figure(figsize=(10, 6))
         epochs = range(1, len(imbalanced_train_accs) + 1)
@@ -199,7 +195,6 @@ if __name__ == "__main__":
         print_screen(str(e))
         exit(1)
 
-    # Trích xuất dữ liệu huấn luyện từ file log (giả định)
     imbalanced_train_accs = extract_training_data("logs/imbalanced/train/train.log")
     balanced_train_accs = extract_training_data("logs/balanced/train/train.log")
 

@@ -3,3 +3,34 @@
 2026-07-21 22:03:37,538 - INFO - ==> Dữ liệu đã xóa. Dữ liệu mới sẽ được lưu tại: data/train và data/test
 2026-07-21 22:03:37,539 - INFO - 
 2. Chia train/test...
+2026-07-24 08:23:41,816 - INFO - 
+1. Xóa dữ liệu cũ...
+2026-07-24 08:23:41,829 - INFO - ==> Dữ liệu đã xóa. Dữ liệu mới sẽ được lưu tại: data/train và data/test
+2026-07-24 08:23:41,829 - INFO - 
+2. Chia train/test...
+2026-07-24 08:31:49,546 - INFO - 
+1. Xóa dữ liệu cũ...
+2026-07-24 08:31:49,552 - INFO - ==> Dữ liệu đã xóa. Dữ liệu mới sẽ được lưu tại: data/train và data/test
+2026-07-24 08:31:49,553 - INFO - 
+2. Chia train/test...
+2026-07-24 08:31:52,385 - INFO - Raw: Dogs = 360, Cats = 360
+2026-07-24 08:31:52,385 - INFO - Train (trước điều chỉnh): Dogs = 251, Cats = 251
+2026-07-24 08:31:52,385 - INFO - Test: Dogs = 109, Cats = 109
+2026-07-24 08:31:52,386 - INFO - 
+3. Điều chỉnh tỷ lệ train (mèo = 3 lần chó)...
+2026-07-24 08:31:56,532 - INFO - Trước: Mèo = 251, Chó = 251
+2026-07-24 08:31:56,533 - INFO - Sau: Mèo = 251, Chó = 83
+2026-07-24 08:31:56,533 - INFO - 
+4. Xử lý ảnh...
+2026-07-24 08:32:03,807 - INFO - Ảnh resized: 552, ảnh lỗi xóa: 0
+2026-07-24 08:32:03,807 - INFO - 
+5. Tạo DataFrame...
+2026-07-24 08:32:03,817 - INFO - Tổng ảnh train: 334
+2026-07-24 08:32:03,817 - INFO - 
+6. Chia K-Fold...
+2026-07-24 08:32:03,858 - INFO - Đã lưu data\train_data.csv với 5 folds
+2026-07-24 08:32:03,859 - INFO - 
+7. Vẽ biểu đồ phân bố...
+2026-07-24 08:32:05,397 - INFO - Đã lưu biểu đồ tại: data\data_distribution.png
+2026-07-24 08:32:05,397 - INFO - 
+==> XỬ LÝ HOÀN TẤT!

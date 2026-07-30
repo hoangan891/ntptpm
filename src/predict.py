@@ -16,14 +16,13 @@ Các bước thực hiện:
 import os
 import torch
 import torch.nn as nn
-from src.model import CatDogClassifier  # Import từ src/model.py
+from src.model import CatDogClassifier                          
 from PIL import Image
 import numpy as np
 from torchvision import transforms
 import matplotlib.pyplot as plt
 import logging
 
-# Cấu hình
 BALANCED_MODEL_PATH = "src/models/balanced_model_final.pth"
 IMBALANCED_MODEL_PATH = "src/models/imbalanced_model_final.pth"
 LOGS_DIR = "logs/predict"
@@ -116,7 +115,6 @@ def plot_prediction(img, balanced_result, imbalanced_result, true_label=None):
     balanced_pred, balanced_label, balanced_prob, balanced_cat_prob, balanced_dog_prob = balanced_result
     imbalanced_pred, imbalanced_label, imbalanced_prob, imbalanced_cat_prob, imbalanced_dog_prob = imbalanced_result
     
-    # Tạo thông báo cho màn hình
     balanced_msg = f"Balanced: Dự đoán {balanced_label} ({balanced_prob:.2f}%)"
     imbalanced_msg = f"Imbalanced: Dự đoán {imbalanced_label} ({imbalanced_prob:.2f}%)"
     if true_label:
@@ -127,13 +125,10 @@ def plot_prediction(img, balanced_result, imbalanced_result, true_label=None):
     print_screen(balanced_msg)
     print_screen(imbalanced_msg)
 
-    # Chuyển ảnh PIL sang numpy array để ghép
     img_array = np.array(img)
 
-    # Tạo figure với hai subplot cạnh nhau
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
 
-    # Ảnh bên trái: Balanced
     ax1.imshow(img_array)
     ax1.axis("off")
     balanced_title = f"Balanced\nDự đoán: {balanced_label} ({balanced_prob:.2f}%)\nCat: {balanced_cat_prob:.2f}%, Dog: {balanced_dog_prob:.2f}%"
@@ -141,7 +136,6 @@ def plot_prediction(img, balanced_result, imbalanced_result, true_label=None):
         balanced_title += f"\nKết quả: {'Đúng' if balanced_correct else 'Sai'} (Thực tế: {true_label})"
     ax1.set_title(balanced_title)
 
-    # Ảnh bên phải: Imbalanced
     ax2.imshow(img_array)
     ax2.axis("off")
     imbalanced_title = f"Imbalanced\nDự đoán: {imbalanced_label} ({imbalanced_prob:.2f}%)\nCat: {imbalanced_cat_prob:.2f}%, Dog: {imbalanced_dog_prob:.2f}%"
@@ -149,7 +143,6 @@ def plot_prediction(img, balanced_result, imbalanced_result, true_label=None):
         imbalanced_title += f"\nKết quả: {'Đúng' if imbalanced_correct else 'Sai'} (Thực tế: {true_label})"
     ax2.set_title(imbalanced_title)
 
-    # Ghép và lưu ảnh
     plt.tight_layout()
     plt.savefig(os.path.join(LOGS_DIR, "prediction_result_comparison.png"))
     plt.close()
@@ -157,7 +150,7 @@ def plot_prediction(img, balanced_result, imbalanced_result, true_label=None):
     print_screen("Đã lưu ảnh ghép.")
 
 if __name__ == "__main__":
-    IMAGE_PATH = "data/test/dog/69.jpg"
+    IMAGE_PATH = "data/test/dog/dog.958.jpg"
     TRUE_LABEL = "dog"
 
     try:

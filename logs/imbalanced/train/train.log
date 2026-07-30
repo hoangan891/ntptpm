@@ -1,0 +1,73 @@
+2026-07-24 08:35:07,770 - 1. Tải dữ liệu từ file CSV...
+2026-07-24 08:35:07,830 - Tổng số mẫu: 334, Cat: 251, Dog: 83
+2026-07-24 08:35:07,831 - Tỷ lệ không cân bằng (Cat/Dog): 3.02
+2026-07-24 08:35:07,831 - --- Fold 1 ---
+2026-07-24 08:35:07,834 - 2. Khởi tạo mô hình...
+2026-07-24 08:35:07,946 - Chạy trên: CPU
+2026-07-24 08:35:07,947 - Số tham số mô hình: 16872002
+2026-07-24 08:35:21,424 - Fold 1 - Epoch 1/10: Train Loss = 0.7981, Train Acc = 68.91%, Val Loss = 0.8020, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:35:29,019 - Fold 1 - Epoch 2/10: Train Loss = 0.5629, Train Acc = 74.91%, Val Loss = 0.9321, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:35:36,405 - Fold 1 - Epoch 3/10: Train Loss = 0.5283, Train Acc = 74.91%, Val Loss = 0.8741, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:35:44,072 - Fold 1 - Epoch 4/10: Train Loss = 0.5087, Train Acc = 74.91%, Val Loss = 0.8416, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:35:51,984 - Fold 1 - Epoch 5/10: Train Loss = 0.4729, Train Acc = 75.28%, Val Loss = 0.9335, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:35:59,805 - Fold 1 - Epoch 6/10: Train Loss = 0.4297, Train Acc = 80.52%, Val Loss = 1.0338, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:36:07,364 - Fold 1 - Epoch 7/10: Train Loss = 0.4425, Train Acc = 79.40%, Val Loss = 0.8026, Val Acc = 77.61%, Cat Acc = 98.04%, Dog Acc = 12.50%
+2026-07-24 08:36:15,242 - Fold 1 - Epoch 8/10: Train Loss = 0.4128, Train Acc = 83.52%, Val Loss = 1.2531, Val Acc = 73.13%, Cat Acc = 96.08%, Dog Acc = 0.00%
+2026-07-24 08:36:22,711 - Fold 1 - Epoch 9/10: Train Loss = 0.3781, Train Acc = 82.77%, Val Loss = 0.7880, Val Acc = 70.15%, Cat Acc = 78.43%, Dog Acc = 43.75%
+2026-07-24 08:36:30,447 - Fold 1 - Epoch 10/10: Train Loss = 0.3429, Train Acc = 82.02%, Val Loss = 1.1144, Val Acc = 77.61%, Cat Acc = 96.08%, Dog Acc = 18.75%
+2026-07-24 08:36:30,448 - 
+Tổng kết Fold 1:
+- Qua 10 epoch:
+  Epoch 1: Train Loss 0.7981 (tăng 0.0000), Val Loss 0.8020 (tăng 0.0000)
+  Epoch 2: Train Loss 0.5629 (giảm 0.2352), Val Loss 0.9321 (tăng 0.1301)
+  Epoch 3: Train Loss 0.5283 (giảm 0.0346), Val Loss 0.8741 (giảm 0.0580)
+  Epoch 4: Train Loss 0.5087 (giảm 0.0196), Val Loss 0.8416 (giảm 0.0326)
+  Epoch 5: Train Loss 0.4729 (giảm 0.0358), Val Loss 0.9335 (tăng 0.0919)
+  Epoch 6: Train Loss 0.4297 (giảm 0.0432), Val Loss 1.0338 (tăng 0.1003)
+  Epoch 7: Train Loss 0.4425 (tăng 0.0128), Val Loss 0.8026 (giảm 0.2312)
+  Epoch 8: Train Loss 0.4128 (giảm 0.0297), Val Loss 1.2531 (tăng 0.4505)
+  Epoch 9: Train Loss 0.3781 (giảm 0.0347), Val Loss 0.7880 (giảm 0.4651)
+  Epoch 10: Train Loss 0.3429 (giảm 0.0352), Val Loss 1.1144 (tăng 0.3264)
+- Kết quả cuối: Val Acc = 77.61%, Cat Acc = 96.08%, Dog Acc = 18.75%
+- Mô hình: Bình thường, Cat cao hơn Dog.
+2026-07-24 08:36:30,451 - --- Fold 2 ---
+2026-07-24 08:36:30,453 - 2. Khởi tạo mô hình...
+2026-07-24 08:36:30,530 - Chạy trên: CPU
+2026-07-24 08:36:30,531 - Số tham số mô hình: 16872002
+2026-07-24 08:36:38,676 - Fold 2 - Epoch 1/10: Train Loss = 0.5917, Train Acc = 74.16%, Val Loss = 0.7932, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:36:46,672 - Fold 2 - Epoch 2/10: Train Loss = 0.5341, Train Acc = 75.28%, Val Loss = 0.7908, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:36:54,174 - Fold 2 - Epoch 3/10: Train Loss = 0.5369, Train Acc = 75.66%, Val Loss = 0.7294, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 5.88%
+2026-07-24 08:37:02,212 - Fold 2 - Epoch 4/10: Train Loss = 0.5074, Train Acc = 77.53%, Val Loss = 0.6515, Val Acc = 76.12%, Cat Acc = 100.00%, Dog Acc = 5.88%
+2026-07-24 08:37:09,578 - Fold 2 - Epoch 5/10: Train Loss = 0.4354, Train Acc = 81.27%, Val Loss = 0.6783, Val Acc = 83.58%, Cat Acc = 98.00%, Dog Acc = 41.18%
+2026-07-24 08:37:17,109 - Fold 2 - Epoch 6/10: Train Loss = 0.3567, Train Acc = 81.65%, Val Loss = 0.6425, Val Acc = 85.07%, Cat Acc = 96.00%, Dog Acc = 52.94%
+2026-07-24 08:37:24,799 - Fold 2 - Epoch 7/10: Train Loss = 0.2984, Train Acc = 89.14%, Val Loss = 0.7181, Val Acc = 82.09%, Cat Acc = 98.00%, Dog Acc = 35.29%
+2026-07-24 08:37:32,286 - Fold 2 - Epoch 8/10: Train Loss = 0.2428, Train Acc = 91.01%, Val Loss = 0.9900, Val Acc = 83.58%, Cat Acc = 100.00%, Dog Acc = 35.29%
+2026-07-24 08:37:40,000 - Fold 2 - Epoch 9/10: Train Loss = 0.2194, Train Acc = 91.76%, Val Loss = 0.7940, Val Acc = 83.58%, Cat Acc = 96.00%, Dog Acc = 47.06%
+2026-07-24 08:37:47,880 - Fold 2 - Epoch 10/10: Train Loss = 0.1658, Train Acc = 94.38%, Val Loss = 1.0451, Val Acc = 86.57%, Cat Acc = 98.00%, Dog Acc = 52.94%
+2026-07-24 08:37:47,881 - 
+Tổng kết Fold 2:
+- Qua 10 epoch:
+  Epoch 1: Train Loss 0.5917 (tăng 0.0000), Val Loss 0.7932 (tăng 0.0000)
+  Epoch 2: Train Loss 0.5341 (giảm 0.0576), Val Loss 0.7908 (giảm 0.0024)
+  Epoch 3: Train Loss 0.5369 (tăng 0.0028), Val Loss 0.7294 (giảm 0.0614)
+  Epoch 4: Train Loss 0.5074 (giảm 0.0295), Val Loss 0.6515 (giảm 0.0779)
+  Epoch 5: Train Loss 0.4354 (giảm 0.0720), Val Loss 0.6783 (tăng 0.0268)
+  Epoch 6: Train Loss 0.3567 (giảm 0.0787), Val Loss 0.6425 (giảm 0.0358)
+  Epoch 7: Train Loss 0.2984 (giảm 0.0584), Val Loss 0.7181 (tăng 0.0756)
+  Epoch 8: Train Loss 0.2428 (giảm 0.0555), Val Loss 0.9900 (tăng 0.2719)
+  Epoch 9: Train Loss 0.2194 (giảm 0.0234), Val Loss 0.7940 (giảm 0.1960)
+  Epoch 10: Train Loss 0.1658 (giảm 0.0536), Val Loss 1.0451 (tăng 0.2511)
+- Kết quả cuối: Val Acc = 86.57%, Cat Acc = 98.00%, Dog Acc = 52.94%
+- Mô hình: Tốt, Cat cao hơn Dog.
+2026-07-24 08:37:47,882 - --- Fold 3 ---
+2026-07-24 08:37:47,885 - 2. Khởi tạo mô hình...
+2026-07-24 08:37:47,996 - Chạy trên: CPU
+2026-07-24 08:37:47,996 - Số tham số mô hình: 16872002
+2026-07-24 08:37:56,302 - Fold 3 - Epoch 1/10: Train Loss = 0.7393, Train Acc = 69.29%, Val Loss = 1.0076, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:38:05,070 - Fold 3 - Epoch 2/10: Train Loss = 0.6222, Train Acc = 75.28%, Val Loss = 0.6935, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:38:14,629 - Fold 3 - Epoch 3/10: Train Loss = 0.5776, Train Acc = 75.28%, Val Loss = 0.7640, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:38:23,595 - Fold 3 - Epoch 4/10: Train Loss = 0.5214, Train Acc = 75.28%, Val Loss = 0.6914, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:38:31,876 - Fold 3 - Epoch 5/10: Train Loss = 0.4930, Train Acc = 77.90%, Val Loss = 0.5857, Val Acc = 62.69%, Cat Acc = 60.00%, Dog Acc = 70.59%
+2026-07-24 08:38:40,890 - Fold 3 - Epoch 6/10: Train Loss = 0.4761, Train Acc = 74.53%, Val Loss = 0.8191, Val Acc = 74.63%, Cat Acc = 100.00%, Dog Acc = 0.00%
+2026-07-24 08:38:49,866 - Fold 3 - Epoch 7/10: Train Loss = 0.4312, Train Acc = 79.78%, Val Loss = 0.6578, Val Acc = 76.12%, Cat Acc = 98.00%, Dog Acc = 11.76%
+2026-07-24 08:38:59,268 - Fold 3 - Epoch 8/10: Train Loss = 0.3843, Train Acc = 83.15%, Val Loss = 0.6672, Val Acc = 74.63%, Cat Acc = 96.00%, Dog Acc = 11.76%

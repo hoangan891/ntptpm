@@ -26,20 +26,17 @@ from torchvision import transforms
 from sklearn.model_selection import StratifiedKFold
 from tqdm import tqdm
 
-# Cấu hình đường dẫn và tham số
-RAW_PATH = "data/raw"  # Thư mục chứa dữ liệu thô (cat và dog)
-TRAIN_PATH = "data/train"  # Thư mục lưu dữ liệu train
-TEST_PATH = "data/test"  # Thư mục lưu dữ liệu test
-LOG_DIR = "logs/"  # Log cho dữ liệu không cân bằng
-LOG_PATH = os.path.join(LOG_DIR, "process_data.log")  # File log chi tiết
-TRAIN_RATIO = 0.7  # Tỷ lệ tập train (70%), còn lại là test (30%)
-IMG_SIZE = (128, 128)  # Kích thước ảnh đầu vào cho mô hình
-NUM_FOLDS = 5  # Số fold cho K-Fold cross-validation
+RAW_PATH = "data/raw"
+TRAIN_PATH = "data/train"
+TEST_PATH = "data/test"
+LOG_DIR = "logs/"
+LOG_PATH = os.path.join(LOG_DIR, "process_data.log")
+TRAIN_RATIO = 0.7
+IMG_SIZE = (128, 128)
+NUM_FOLDS = 5
 
-# Tạo thư mục log nếu chưa có
 os.makedirs(LOG_DIR, exist_ok=True)
 
-# Cấu hình logging để ghi lại quá trình xử lý
 logging.basicConfig(filename=LOG_PATH, level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", encoding="utf-8")
 
 def log_message(message):
@@ -51,40 +48,40 @@ def clear_old_data():
     log_message("\n1. Xóa dữ liệu cũ...")
     for path in [TRAIN_PATH, TEST_PATH]:
         if os.path.exists(path):
-            shutil.rmtree(path)  # Xóa thư mục cũ
+            shutil.rmtree(path)                  
         for category in ["cat", "dog"]:
-            os.makedirs(os.path.join(path, category), exist_ok=True)  # Tạo thư mục mới
+            os.makedirs(os.path.join(path, category), exist_ok=True)                   
     log_message(f"==> Dữ liệu đã xóa. Dữ liệu mới sẽ được lưu tại: {TRAIN_PATH} và {TEST_PATH}")
 
 def split_data():
     log_message("\n2. Chia train/test...")
-    remaining_images = {"cat": [], "dog": []}  # Lưu danh sách ảnh train để xử lý tiếp
-    original_counts = {"cat": 0, "dog": 0}  # Đếm số ảnh ban đầu
-    split_counts = {"train": {"cat": 0, "dog": 0}, "test": {"cat": 0, "dog": 0}}  # Đếm số ảnh sau khi chia
+    remaining_images = {"cat": [], "dog": []}                                         
+    original_counts = {"cat": 0, "dog": 0}                      
+    split_counts = {"train": {"cat": 0, "dog": 0}, "test": {"cat": 0, "dog": 0}}                           
 
     for category in ["cat", "dog"]:
         raw_dir = os.path.join(RAW_PATH, category)
         if not os.path.exists(raw_dir) or not os.listdir(raw_dir):
             raise ValueError(f"Thư mục {raw_dir} không tồn tại hoặc rỗng.")
         
-        img_list = os.listdir(raw_dir)  # Lấy danh sách ảnh
-        random.shuffle(img_list)  # Xáo trộn để chia ngẫu nhiên
+        img_list = os.listdir(raw_dir)                     
+        random.shuffle(img_list)                               
         total_images = len(img_list)
-        train_size = int(total_images * TRAIN_RATIO)  # Tính số ảnh train (70%)
-        train_imgs = img_list[:train_size]  # 70% đầu cho train
-        test_imgs = img_list[train_size:]  # 30% còn lại cho test
+        train_size = int(total_images * TRAIN_RATIO)                           
+        train_imgs = img_list[:train_size]                     
+        test_imgs = img_list[train_size:]                        
 
         original_counts[category] = total_images
         split_counts["train"][category] = len(train_imgs)
         split_counts["test"][category] = len(test_imgs)
-        remaining_images[category] = train_imgs  # Lưu ảnh train để điều chỉnh tỷ lệ
+        remaining_images[category] = train_imgs                                     
 
         for img in test_imgs:
             src = os.path.join(raw_dir, img)
             dst = os.path.join(TEST_PATH, category, img)
             if os.path.exists(dst):
                 raise FileExistsError(f"File {dst} đã tồn tại, kiểm tra trùng lặp tên file.")
-            shutil.copy(src, dst)  # Sao chép ảnh test
+            shutil.copy(src, dst)                     
 
     log_message(f"Raw: Dogs = {original_counts['dog']}, Cats = {original_counts['cat']}")
     log_message(f"Train (trước điều chỉnh): Dogs = {split_counts['train']['dog']}, Cats = {split_counts['train']['cat']}")
@@ -93,25 +90,25 @@ def split_data():
 
 def adjust_train_ratio(remaining_images):
     log_message("\n3. Điều chỉnh tỷ lệ train (mèo = 3 lần chó)...")
-    cat_images = remaining_images["cat"]  # Danh sách ảnh mèo từ train
-    dog_images = remaining_images["dog"]  # Danh sách ảnh chó từ train
-    target_dogs = len(cat_images) // 3  # Số chó mục tiêu = 1/3 số mèo
+    cat_images = remaining_images["cat"]                              
+    dog_images = remaining_images["dog"]                              
+    target_dogs = len(cat_images) // 3                                
 
     if len(dog_images) > target_dogs:
-        dog_images = random.sample(dog_images, target_dogs)  # Chọn ngẫu nhiên số chó cần giữ
+        dog_images = random.sample(dog_images, target_dogs)                                  
 
     for img in cat_images:
         src = os.path.join(RAW_PATH, "cat", img)
         dst = os.path.join(TRAIN_PATH, "cat", img)
         if os.path.exists(dst):
             raise FileExistsError(f"File {dst} đã tồn tại, kiểm tra trùng lặp tên file.")
-        shutil.copy(src, dst)  # Sao chép ảnh mèo
+        shutil.copy(src, dst)                    
     for img in dog_images:
         src = os.path.join(RAW_PATH, "dog", img)
         dst = os.path.join(TRAIN_PATH, "dog", img)
         if os.path.exists(dst):
             raise FileExistsError(f"File {dst} đã tồn tại, kiểm tra trùng lặp tên file.")
-        shutil.copy(src, dst)  # Sao chép ảnh chó
+        shutil.copy(src, dst)                    
 
     adjusted_counts = {"cat": len(cat_images), "dog": len(dog_images)}
     log_message(f"Trước: Mèo = {len(remaining_images['cat'])}, Chó = {len(remaining_images['dog'])}")
